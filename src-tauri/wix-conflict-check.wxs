@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <!-- Block MSI install if NSIS .exe version is already installed -->
+    <Property Id="NSIS_INSTALLED_USER">
+      <RegistrySearch
+        Id="FindNsisUser"
+        Root="HKCU"
+        Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\Konkan Archiver"
+        Name="DisplayName"
+        Type="raw" />
+    </Property>
+
+    <Property Id="NSIS_INSTALLED_MACHINE">
+      <RegistrySearch
+        Id="FindNsisMachine"
+        Root="HKLM"
+        Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\Konkan Archiver"
+        Name="DisplayName"
+        Type="raw" />
+    </Property>
+
+    <Condition Message="Konkan Archiver is already installed via the .exe setup package. Please uninstall it from Windows Settings -&gt; Apps -&gt; Installed apps before running this .msi installer.">
+      <![CDATA[Installed OR (NOT NSIS_INSTALLED_USER AND NOT NSIS_INSTALLED_MACHINE)]]>
+    </Condition>
+
+    <!-- Set zipped-folder DefaultIcon and Explorer right-click menu when installed via MSI -->
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="KonkanArchiveIcons" Guid="8f4c2a19-6b3e-4d8a-9c12-7e5f0b4a1d3e">
+        <RegistryValue Root="HKLM" Key="Software\Classes\7-Zip Archive\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\RAR Archive\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\WIM Archive\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\ZIP Archive\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Zstandard Tar Archive\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TAR Archive\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Zstandard File\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\ISO Disc Image\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Gzip Tar Archive\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Gzip File\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Bzip2 Tar Archive\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Bzip2 File\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\XZ Tar Archive\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\XZ File\DefaultIcon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+
+        <!-- Windows Explorer Cascading Context Menu: Files (*) -->
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver" Name="MUIVerb" Value="Konkan Archiver" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver" Name="Icon" Value="[!Path],0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver" Name="SubCommands" Value="" Type="string" />
+
+        <!-- Open Archive (archives only) -->
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\01_Open" Name="MUIVerb" Value="Open Archive" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\01_Open" Name="Icon" Value="[!Path],0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\01_Open" Name="AppliesTo" Value="System.FileExtension:=.wim OR System.FileExtension:=.rar OR System.FileExtension:=.zip OR System.FileExtension:=.7z OR System.FileExtension:=.tar OR System.FileExtension:=.zst OR System.FileExtension:=.tzst OR System.FileExtension:=.iso OR System.FileExtension:=.gz OR System.FileExtension:=.tgz OR System.FileExtension:=.bz2 OR System.FileExtension:=.tbz2 OR System.FileExtension:=.xz OR System.FileExtension:=.txz" Type="string"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\01_Open\command" Value="&quot;[!Path]&quot; &quot;%1&quot;" Type="string" />
+
+        <!-- Extract Here (archives only) -->
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\02_ExtractHere" Name="MUIVerb" Value="Extract Here" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\02_ExtractHere" Name="Icon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\02_ExtractHere" Name="AppliesTo" Value="System.FileExtension:=.wim OR System.FileExtension:=.rar OR System.FileExtension:=.zip OR System.FileExtension:=.7z OR System.FileExtension:=.tar OR System.FileExtension:=.zst OR System.FileExtension:=.tzst OR System.FileExtension:=.iso OR System.FileExtension:=.gz OR System.FileExtension:=.tgz OR System.FileExtension:=.bz2 OR System.FileExtension:=.tbz2 OR System.FileExtension:=.xz OR System.FileExtension:=.txz" Type="string"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\02_ExtractHere\command" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;" Type="string" />
+
+        <!-- Extract to Folder (archives only) -->
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\03_ExtractToFolder" Name="MUIVerb" Value="Extract to Folder" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\03_ExtractToFolder" Name="Icon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\03_ExtractToFolder" Name="AppliesTo" Value="System.FileExtension:=.wim OR System.FileExtension:=.rar OR System.FileExtension:=.zip OR System.FileExtension:=.7z OR System.FileExtension:=.tar OR System.FileExtension:=.zst OR System.FileExtension:=.tzst OR System.FileExtension:=.iso OR System.FileExtension:=.gz OR System.FileExtension:=.tgz OR System.FileExtension:=.bz2 OR System.FileExtension:=.tbz2 OR System.FileExtension:=.xz OR System.FileExtension:=.txz" Type="string"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\03_ExtractToFolder\command" Value="&quot;[!Path]&quot; --extract-to-folder &quot;%1&quot;" Type="string" />
+
+        <!-- Compress to .zip (all files) -->
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\04_CompressZip" Name="MUIVerb" Value="Compress to .zip" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\04_CompressZip" Name="Icon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\04_CompressZip\command" Value="&quot;[!Path]&quot; --compress-zip &quot;%1&quot;" Type="string" />
+
+        <!-- Compress to .7z (all files) -->
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\05_Compress7z" Name="MUIVerb" Value="Compress to .7z" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\05_Compress7z" Name="Icon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\*\shell\KonkanArchiver\shell\05_Compress7z\command" Value="&quot;[!Path]&quot; --compress-7z &quot;%1&quot;" Type="string" />
+
+        <!-- Windows Explorer Cascading Context Menu: Folders (Directory) -->
+        <RegistryValue Root="HKLM" Key="Software\Classes\Directory\shell\KonkanArchiver" Name="MUIVerb" Value="Konkan Archiver" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Directory\shell\KonkanArchiver" Name="Icon" Value="[!Path],0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Directory\shell\KonkanArchiver" Name="SubCommands" Value="" Type="string" />
+
+        <RegistryValue Root="HKLM" Key="Software\Classes\Directory\shell\KonkanArchiver\shell\01_CompressZip" Name="MUIVerb" Value="Compress to .zip" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Directory\shell\KonkanArchiver\shell\01_CompressZip" Name="Icon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Directory\shell\KonkanArchiver\shell\01_CompressZip\command" Value="&quot;[!Path]&quot; --compress-zip &quot;%1&quot;" Type="string" />
+
+        <RegistryValue Root="HKLM" Key="Software\Classes\Directory\shell\KonkanArchiver\shell\02_Compress7z" Name="MUIVerb" Value="Compress to .7z" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Directory\shell\KonkanArchiver\shell\02_Compress7z" Name="Icon" Value="[INSTALLDIR]icons\archive.ico,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Directory\shell\KonkanArchiver\shell\02_Compress7z\command" Value="&quot;[!Path]&quot; --compress-7z &quot;%1&quot;" Type="string" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

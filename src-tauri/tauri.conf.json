@@ -1,0 +1,195 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Konkan Archiver",
+  "version": "1.0.0",
+  "identifier": "in.sagarsharma.konkan-archiver",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Konkan Archiver",
+        "width": 1000,
+        "height": 720,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": [
+      "icons/archive.ico",
+      "licenses/"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "both",
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "nsis-hooks.nsh"
+      },
+      "wix": {
+        "language": "en-US",
+        "fragmentPaths": [
+          "wix-conflict-check.wxs"
+        ],
+        "componentRefs": [
+          "KonkanArchiveIcons"
+        ]
+      }
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "iso"
+        ],
+        "name": "ISO Disc Image",
+        "description": "ISO 9660 Disc Image",
+        "mimeType": "application/x-iso9660-image",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "7z"
+        ],
+        "name": "7-Zip Archive",
+        "description": "Compressed 7z Archive",
+        "mimeType": "application/x-7z-compressed",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "zip"
+        ],
+        "name": "ZIP Archive",
+        "description": "Compressed ZIP Archive",
+        "mimeType": "application/zip",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "tar.zst",
+          "tzst"
+        ],
+        "name": "Zstandard Tar Archive",
+        "description": "Zstandard Compressed Tar Archive",
+        "mimeType": "application/zstd",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "tar"
+        ],
+        "name": "TAR Archive",
+        "description": "Unix Tape Archive",
+        "mimeType": "application/x-tar",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "zst"
+        ],
+        "name": "Zstandard File",
+        "description": "Zstandard Compressed File",
+        "mimeType": "application/zstd",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "tar.gz",
+          "tgz"
+        ],
+        "name": "Gzip Tar Archive",
+        "description": "Gzip Compressed Tar Archive",
+        "mimeType": "application/gzip",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "gz"
+        ],
+        "name": "Gzip File",
+        "description": "Gzip Compressed File",
+        "mimeType": "application/gzip",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "tar.bz2",
+          "tbz2"
+        ],
+        "name": "Bzip2 Tar Archive",
+        "description": "Bzip2 Compressed Tar Archive",
+        "mimeType": "application/x-bzip2",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "bz2"
+        ],
+        "name": "Bzip2 File",
+        "description": "Bzip2 Compressed File",
+        "mimeType": "application/x-bzip2",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "tar.xz",
+          "txz"
+        ],
+        "name": "XZ Tar Archive",
+        "description": "XZ Compressed Tar Archive",
+        "mimeType": "application/x-xz",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "xz"
+        ],
+        "name": "XZ File",
+        "description": "XZ Compressed File",
+        "mimeType": "application/x-xz",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "rar"
+        ],
+        "name": "RAR Archive",
+        "description": "RAR Compressed Archive",
+        "mimeType": "application/vnd.rar",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "wim"
+        ],
+        "name": "WIM Archive",
+        "description": "Windows Imaging Archive",
+        "mimeType": "application/x-ms-wim",
+        "role": "Viewer"
+      }
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMxRDc2NjU1M0REOUJDNzUKUldSMXZOazlWV2JYd2RsTStxNVE4dW9BQWlMVzJnU1FTbi83QVpsam56TDVnK0RoOE9ZRk1DOGYK",
+      "endpoints": [
+        "https://www.sagarsharma.in/downloads/konkan-archiver/latest.json"
+      ]
+    }
+  }
+}

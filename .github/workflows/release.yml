@@ -1,0 +1,86 @@
+name: Release Konkan Archiver
+
+on:
+  push:
+    tags:
+      - 'v*' # Triggers automatically whenever you push a tag like v0.1.3
+
+jobs:
+  publish-tauri:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ''
+          # Future Linux edition: uncomment these 2 lines when ready
+          # - platform: ubuntu-latest
+          #   args: ''
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'npm'
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify versions, locked dependencies and collect license notices
+        run: node scripts/prepare-release.mjs
+
+      - name: Validate frontend syntax
+        run: node --check src/main.js
+
+      - name: Run backend tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Run browser regression tests
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install chromium
+          python tests/frontend_smoke.py
+
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
+
+      - name: Build and publish release
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'Konkan Archiver v__VERSION__'
+          releaseBody: 'Automated Windows release built from public source via GitHub Actions.'
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Validate draft assets and updater manifest
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/prepare-draft.ps1

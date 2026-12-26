@@ -1,0 +1,13 @@
+{
+  "name": "tauri-plugin",
+  "version": "2.7.4",
+  "repository": "https://github.com/tauri-apps/tauri",
+  "commit": "9319e539f34237035cb4693bed9246660bc0a926",
+  "files": [
+    {
+      "filename": "LICENSE-MIT",
+      "source": "https://raw.githubusercontent.com/tauri-apps/tauri/9319e539f34237035cb4693bed9246660bc0a926/LICENSE-MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d"
+    }
+  ]
+}

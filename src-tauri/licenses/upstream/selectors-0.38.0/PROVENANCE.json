@@ -1,0 +1,13 @@
+{
+  "name": "selectors",
+  "version": "0.38.0",
+  "repository": "https://github.com/servo/stylo",
+  "commit": "572ecba2d1600e7c3d490586692a209faf703baa",
+  "files": [
+    {
+      "filename": "LICENSE-MPL-2.0",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/MPL-2.0.txt",
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172"
+    }
+  ]
+}

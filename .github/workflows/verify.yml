@@ -1,0 +1,29 @@
+name: Verify Konkan Archiver
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: node scripts/prepare-release.mjs
+      - run: node --check src/main.js
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install chromium
+      - run: python tests/frontend_smoke.py

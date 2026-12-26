@@ -1,0 +1,2 @@
+# Preserve original upstream license files and their SHA-256 hashes.
+src-tauri/licenses/upstream/** -text

@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Konkan Archiver</title>
+    <style>
+      :root {
+        --bg: #f3f3f3;
+        --card: #ffffff;
+        --card-subtle: #f9f9f9;
+        --input-bg: #ffffff;
+        --border: #e5e5e5;
+        --border-strong: #d1d1d1;
+        --text: #1a1a1a;
+        --muted: #5c5c5c;
+        --accent: #0067c0;
+        --accent-hover: #005a9e;
+        --accent-soft: rgba(0, 103, 192, 0.08);
+        --accent-row: rgba(0, 103, 192, 0.14);
+        --accent-text: #ffffff;
+        --badge-bg: #eeeeee;
+        --badge-text: #555555;
+        --warn-bg: #fff4ce;
+        --warn-text: #7a5200;
+        --success: #0f7b0f;
+        --error: #c42b1c;
+        --shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #202020;
+          --card: #272727;
+          --card-subtle: #1c1c1c;
+          --input-bg: #2d2d2d;
+          --border: #333333;
+          --border-strong: #444444;
+          --text: #f3f3f3;
+          --muted: #a0a0a0;
+          --accent: #4cc2ff;
+          --accent-hover: #38b6f8;
+          --accent-soft: rgba(76, 194, 255, 0.1);
+          --accent-row: rgba(76, 194, 255, 0.16);
+          --accent-text: #000000;
+          --badge-bg: #323232;
+          --badge-text: #b5b5b5;
+          --warn-bg: #433519;
+          --warn-text: #fce100;
+          --success: #6ccb5f;
+          --error: #ff99a4;
+          --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #202020;
+        --card: #272727;
+        --card-subtle: #1c1c1c;
+        --input-bg: #2d2d2d;
+        --border: #333333;
+        --border-strong: #444444;
+        --text: #f3f3f3;
+        --muted: #a0a0a0;
+        --accent: #4cc2ff;
+        --accent-hover: #38b6f8;
+        --accent-soft: rgba(76, 194, 255, 0.1);
+        --accent-row: rgba(76, 194, 255, 0.16);
+        --accent-text: #000000;
+        --badge-bg: #323232;
+        --badge-text: #b5b5b5;
+        --warn-bg: #433519;
+        --warn-text: #fce100;
+        --success: #6ccb5f;
+        --error: #ff99a4;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      /* Subtle native-style scrollbars */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-strong);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--muted);
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        padding: 12px 16px;
+        background: var(--bg);
+        color: var(--text);
+        user-select: none;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+        flex-shrink: 0;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      h1 {
+        font-size: 1.08rem;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      .pill-tag {
+        font-size: 0.7rem;
+        font-weight: 500;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: var(--badge-bg);
+        color: var(--badge-text);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Dropdown Menu */
+      .menu-wrap {
+        position: relative;
+      }
+      .menu-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        border-radius: 5px;
+        border: 1px solid var(--border-strong);
+        background: var(--card);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .menu-trigger:hover {
+        border-color: var(--accent);
+      }
+      .dropdown-panel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: var(--card);
+        border: 1px solid var(--border-strong);
+        border-radius: 7px;
+        min-width: 185px;
+        padding: 4px;
+        z-index: 50;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .dropdown-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        padding: 7px 10px;
+        border-radius: 4px;
+        font-size: 0.81rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+      }
+      .dropdown-item:hover {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      /* Theme Switcher & View Toggle */
+      .theme-group,
+      .view-toggle {
+        display: inline-flex;
+        background: var(--card);
+        border: 1px solid var(--border-strong);
+        border-radius: 5px;
+        padding: 2px;
+        gap: 2px;
+      }
+      .view-toggle {
+        background: var(--card-subtle);
+      }
+      .theme-btn,
+      .view-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 22px;
+        border: none;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .view-btn {
+        width: auto;
+        height: 22px;
+        padding: 0 8px;
+        gap: 4px;
+        font-size: 0.74rem;
+        font-weight: 600;
+      }
+      .theme-btn:hover,
+      .view-btn:hover {
+        color: var(--text);
+      }
+      .theme-btn.active,
+      .view-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      /* Native Underline Tabs */
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 10px;
+        flex-shrink: 0;
+      }
+      .tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 7px 14px;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        color: var(--muted);
+        border-radius: 4px 4px 0 0;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.84rem;
+      }
+      .tab:hover {
+        color: var(--text);
+        background: var(--accent-soft);
+      }
+      .tab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+        background: transparent;
+      }
+
+      /* Flat Crisp Card Panels */
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 410px;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        flex-shrink: 0;
+      }
+      .toolbar-left {
+        display: flex;
+        gap: 8px;
+      }
+
+      button.btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        background: var(--input-bg);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 0.82rem;
+        font-weight: 600;
+        transition: all 0.15s ease;
+      }
+      button.btn:hover:not(:disabled) {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      button.btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button.btn-sm {
+        padding: 4px 9px;
+        font-size: 0.75rem;
+      }
+      button.btn-ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted);
+      }
+      button.btn-ghost:hover:not(:disabled) {
+        color: var(--error);
+        background: rgba(239, 68, 68, 0.1);
+        border-color: transparent;
+      }
+      button.btn-danger {
+        border-color: rgba(239, 68, 68, 0.45);
+        background: rgba(239, 68, 68, 0.12);
+        color: var(--error);
+      }
+      button.btn-danger:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.22);
+        border-color: var(--error);
+      }
+
+      button.primary {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border: none;
+        border-radius: 10px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.08s ease;
+      }
+      button.primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+        color: #ffffff;
+      }
+      button.primary:active:not(:disabled) {
+        transform: scale(0.99);
+      }
+      button.primary:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      /* Dropzone & File List */
+      .file-box {
+        background: var(--card-subtle);
+        border: 1.5px dashed var(--border-strong);
+        border-radius: 10px;
+        padding: 12px;
+        min-height: 120px;
+        flex: 1 1 0;
+        overflow-y: auto;
+        font-size: 0.83rem;
+        color: var(--muted);
+        margin-bottom: 12px;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .file-box.dragover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .empty-hint {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 88px;
+        text-align: center;
+        gap: 4px;
+      }
+      .file-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 8px;
+        border-radius: 6px;
+        color: var(--text);
+        font-size: 0.82rem;
+      }
+      .file-item:nth-child(odd) {
+        background: rgba(148, 163, 184, 0.08);
+      }
+      .file-path {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 90%;
+      }
+      .remove-item {
+        background: none;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-weight: 700;
+        padding: 0 4px;
+      }
+      .remove-item:hover {
+        color: var(--error);
+      }
+
+      /* Form Grids & Inputs */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 0.8fr 1fr;
+        gap: 12px;
+        margin-bottom: 10px;
+        flex-shrink: 0;
+      }
+      .extract-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+      label {
+        display: block;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      select,
+      input[type="password"],
+      input[type="text"] {
+        width: 100%;
+        padding: 8px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        background: var(--input-bg);
+        color: var(--text);
+        font-size: 0.84rem;
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+      select:focus,
+      input:focus {
+        border-color: var(--accent);
+      }
+      input:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 0.81rem;
+        color: var(--text);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .checkbox-row input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .pass-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .pass-wrap input {
+        padding-right: 34px;
+      }
+      .eye-btn {
+        position: absolute;
+        right: 8px;
+        background: none;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 2px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .eye-btn:hover {
+        color: var(--text);
+      }
+
+      /* Explorer-Like Archive Browser (fills available height cleanly) */
+      .explorer-card {
+        background: var(--card-subtle);
+        border: 1.5px solid var(--border-strong);
+        border-radius: 10px;
+        margin-bottom: 10px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 220px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .explorer-card.dragover {
+        border-color: var(--accent);
+        border-style: dashed;
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 12px;
+        background: rgba(148, 163, 184, 0.08);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.77rem;
+        font-weight: 600;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .preview-badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.71rem;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .preview-badge.locked {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
+
+      .explorer-edit-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        background: var(--card);
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+      .edit-bar-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .edit-hint {
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+
+      .explorer-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        background: var(--card);
+        flex-shrink: 0;
+      }
+      .breadcrumbs {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        overflow-x: auto;
+        white-space: nowrap;
+        font-size: 0.78rem;
+        color: var(--muted);
+        padding: 2px 4px;
+        border-radius: 6px;
+        background: var(--card-subtle);
+        border: 1px solid var(--border);
+      }
+      .crumb-btn {
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-size: 0.77rem;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .crumb-btn:hover {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .crumb-btn.current {
+        color: var(--accent);
+      }
+      .crumb-sep {
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+      .filter-input {
+        width: 145px !important;
+        padding: 4px 8px !important;
+        font-size: 0.77rem !important;
+      }
+
+      /* Details List View Columns (Checkbox, Name, Type, Date Modified, Size) */
+      .explorer-cols {
+        display: grid;
+        grid-template-columns: 28px minmax(180px, 1fr) 74px 142px 86px;
+        align-items: center;
+        padding: 5px 10px;
+        background: rgba(148, 163, 184, 0.08);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.73rem;
+        font-weight: 700;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .col-sort {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        padding: 0;
+        text-align: left;
+      }
+      .col-sort:hover {
+        color: var(--text);
+      }
+      .col-sort.right {
+        justify-content: flex-end;
+        width: 100%;
+      }
+
+      /* Scrollable Content Area (no max-height cap so maximized window has zero dead space) */
+      .explorer-list {
+        flex: 1 1 0;
+        min-height: 120px;
+        overflow-y: auto;
+        outline: none;
+      }
+      .exp-row {
+        display: grid;
+        grid-template-columns: 28px minmax(180px, 1fr) 74px 142px 86px;
+        align-items: center;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+        cursor: default;
+      }
+      .exp-row:hover {
+        background: var(--accent-soft);
+      }
+      .exp-row.selected {
+        background: var(--accent-row);
+      }
+      .exp-row input[type="checkbox"],
+      .explorer-cols input[type="checkbox"],
+      .grid-card input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .exp-name {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--text);
+        padding-right: 8px;
+      }
+      .exp-name.folder {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .exp-name-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .exp-type,
+      .exp-date {
+        font-size: 0.73rem;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .exp-size {
+        text-align: right;
+        color: var(--muted);
+        font-size: 0.74rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Grid View with Thumbnails */
+      .explorer-list.grid-view {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+        gap: 10px;
+        padding: 10px;
+        align-content: start;
+      }
+      .grid-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px;
+        cursor: default;
+        transition: border-color 0.12s ease, background 0.12s ease, transform 0.08s ease;
+      }
+      .grid-card:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .grid-card.selected {
+        border-color: var(--accent);
+        background: var(--accent-row);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .grid-check-wrap {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        z-index: 2;
+        background: var(--card);
+        border-radius: 4px;
+        padding: 2px;
+        display: inline-flex;
+        opacity: 0.9;
+      }
+      .grid-thumb-box {
+        width: 100%;
+        height: 86px;
+        border-radius: 7px;
+        background: var(--card-subtle);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        margin-bottom: 6px;
+        position: relative;
+      }
+      .grid-thumb-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .grid-glyph {
+        font-size: 1.9rem;
+        line-height: 1;
+      }
+      .grid-ext-badge {
+        position: absolute;
+        bottom: 4px;
+        right: 4px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: rgba(15, 23, 42, 0.72);
+        color: #ffffff;
+      }
+      .grid-title {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin-bottom: 2px;
+      }
+      .grid-sub {
+        font-size: 0.69rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        gap: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .preview-empty {
+        grid-column: 1 / -1;
+        padding: 28px 12px;
+        text-align: center;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .load-more-wrap {
+        grid-column: 1 / -1;
+        padding: 8px;
+        text-align: center;
+      }
+
+
+
+      .explorer-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 10px;
+        background: var(--card);
+        border-top: 1px solid var(--border);
+        font-size: 0.75rem;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .link-btn {
+        border: none;
+        background: transparent;
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+      }
+      .link-btn:hover {
+        text-decoration: underline;
+      }
+
+      .extract-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .extract-actions.single {
+        grid-template-columns: 1fr;
+      }
+
+      /* Live Progress Card */
+      .progress-card {
+        margin-top: 10px;
+        background: var(--card);
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+        padding: 12px 14px;
+        box-shadow: var(--shadow);
+        flex-shrink: 0;
+      }
+      .progress-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .progress-phase {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .progress-bar-track {
+        width: 100%;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+        margin-bottom: 6px;
+      }
+      .progress-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 999px;
+        transition: width 0.12s ease;
+      }
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.75rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .progress-file {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 55%;
+      }
+
+      /* Status Toast */
+      .status {
+        margin-top: 10px;
+        font-size: 0.83rem;
+        padding: 9px 12px;
+        border-radius: 10px;
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .status.ok {
+        display: flex;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        color: var(--success);
+      }
+      .status.err {
+        display: flex;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: var(--error);
+      }
+      .open-folder-btn {
+        padding: 5px 10px;
+        border-radius: 6px;
+        border: 1px solid currentColor;
+        background: transparent;
+        color: inherit;
+        font-size: 0.77rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .open-folder-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* Modals */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(2px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        padding: 20px;
+      }
+      .modal-box {
+        background: var(--card);
+        border: 1px solid var(--border-strong);
+        border-radius: 14px;
+        max-width: 440px;
+        width: 100%;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+      .modal-title {
+        font-size: 1.02rem;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        color: var(--text);
+      }
+      .modal-desc {
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin: 0 0 12px 0;
+        line-height: 1.45;
+      }
+      .conflict-list {
+        background: var(--card-subtle);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        max-height: 120px;
+        overflow-y: auto;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+        color: var(--text);
+        margin-bottom: 16px;
+      }
+      .conflict-list div {
+        padding: 3px 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      /* Compact Right-Click Progress Window Mode */
+   body.compact-mode {
+     padding: 10px 12px;
+     overflow: hidden;
+     justify-content: center;
+   }
+   body.compact-mode .header,
+   body.compact-mode .tabs,
+   body.compact-mode #panel-compress,
+   body.compact-mode #panel-extract {
+     display: none !important;
+   }
+   body.compact-mode .progress-card {
+     margin-top: 0;
+     width: 100%;
+   }
+   body.compact-mode .progress-file {
+     max-width: 48%;
+   }
+   body.compact-mode .status {
+     margin-top: 0;
+     width: 100%;
+   }
+   body.compact-mode .modal-backdrop {
+     padding: 10px;
+   }
+   body.compact-mode .modal-box {
+     padding: 14px 16px;
+     max-width: 100%;
+   }
+
+      /* Explorer-inspired workspace: compact command surfaces, no nested cards. */
+      body:not(.compact-mode) { padding: 0; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; }
+      .header { margin: 0; padding: 8px 14px; background: var(--bg); }
+      .brand h1 { font-size: 13px; font-weight: 600; }
+      .pill-tag { background: transparent; font-family: inherit; }
+      .tabs { margin: 0; padding: 0 8px; gap: 4px; background: var(--bg); }
+      .tab { font-size: 13px; font-weight: 500; border-radius: 5px 5px 0 0; padding: 8px 13px; }
+      .tab.active { background: var(--card); color: var(--text); }
+      .panel { border: 0; border-radius: 0; padding: 10px 12px; min-height: 0; overflow-y: auto; }
+      .explorer-card { border: 1px solid var(--border); border-radius: 0; background: var(--card); min-height: 190px; margin-bottom: 8px; }
+      .preview-header { background: var(--card); padding: 6px 8px; font-weight: 400; }
+      .preview-badge { border-radius: 2px; font-weight: 400; }
+      .explorer-edit-bar { padding: 4px 6px; }
+      .edit-hint { display: none; }
+      .explorer-nav { padding: 5px; gap: 5px; }
+      button.btn, .menu-trigger, .view-toggle, .theme-group, .breadcrumbs, input, select { border-radius: 4px; }
+      button.btn { font-weight: 400; }
+      button.nav-icon { min-width: 30px; padding: 3px 5px; font-size: 17px; border-color: transparent; background: transparent; }
+      .breadcrumbs { background: var(--card); min-width: 60px; }
+      .crumb-btn { font-weight: 400; }
+      .filter-input { width: clamp(100px, 20%, 190px) !important; }
+      .explorer-split { display: flex; flex: 1 1 0; min-height: 0; overflow: hidden; }
+      .folder-tree { width: 175px; flex: 0 0 175px; overflow: auto; border-right: 1px solid var(--border); padding: 5px 0; font-size: 12px; color: var(--muted); }
+      .tree-row { display: block; text-align: left; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 0; background: transparent; color: var(--text); padding: 5px 6px; font: inherit; cursor: pointer; }
+      .tree-row:hover, .tree-row.current { background: var(--accent-row); }
+      .tree-note { padding: 6px 10px; font-size: 11px; }
+      .explorer-main { display: flex; flex: 1 1 0; min-width: 0; min-height: 0; flex-direction: column; }
+      .explorer-cols, .exp-row { grid-template-columns: 22px minmax(100px, 1fr) 65px 125px 76px; padding: 5px 8px; }
+      .explorer-cols { background: var(--card); font-weight: 400; font-size: 12px; }
+      .exp-row { border-bottom: 0; min-height: 27px; font-size: 12px; }
+      .exp-row.selected, .grid-card.selected { background: var(--accent-row); }
+      .keyboard-focus { outline: 1px solid var(--accent); outline-offset: -1px; }
+      .grid-card { border-radius: 2px; }
+      .explorer-list { background: var(--card); }
+      .explorer-footer { padding: 5px 8px; }
+      .file-box { border: 1px solid var(--border); border-radius: 0; }
+      button.primary { border-radius: 4px; font-weight: 500; width: auto; align-self: flex-end; padding: 7px 18px; }
+      .extract-actions, .extract-actions.single { display: flex; justify-content: flex-end; gap: 6px; }
+      .extract-actions button { width: auto; }
+      .selection-marquee { position: fixed; pointer-events: none; z-index: 80; border: 1px solid var(--accent); background: var(--accent-soft); }
+      .archive-context-menu { position: fixed; z-index: 100; min-width: 185px; background: var(--card); border: 1px solid var(--border-strong); box-shadow: var(--shadow); border-radius: 5px; padding: 4px; }
+      .archive-context-menu button { display: flex; width: 100%; justify-content: space-between; gap: 15px; padding: 7px 9px; background: transparent; color: var(--text); border: 0; text-align: left; font: inherit; font-size: 12px; cursor: pointer; }
+      .archive-context-menu button:hover:not(:disabled) { background: var(--accent-soft); }
+      .archive-context-menu button:disabled { opacity: .4; cursor: default; }
+      .archive-context-menu span { color: var(--muted); }
+      /* Windows-style command bar and full-height archive workspace. */
+      .brand { align-items:center; gap:8px; }
+      .brand-icon { width:20px; height:20px; }
+      .header { min-height:42px; padding:6px 12px; }
+      .command-bar { align-items:center; min-height:44px; gap:5px; padding:4px 12px; border-bottom:1px solid var(--border); }
+      .command-bar .tab, .command-bar .btn, .command-bar .primary { font-size:13px; border:0; border-radius:4px; background:transparent; color:var(--text); padding:7px 10px; margin:0; font-weight:400; }
+      .command-bar .tab:hover, .command-bar button:hover:not(:disabled) { background:var(--accent-row); color:var(--text); }
+      .command-bar .extract-actions { margin-left:auto; }
+      .command-bar .primary:disabled { opacity:.45; }
+      .command-bar .primary:not(:disabled) { background:var(--accent-soft); }
+      .brand h1 { white-space:nowrap; }
+      .header-right { flex-shrink:0; }
+      .command img { width:18px; height:18px; }
+      #panel-extract { padding:0; background:var(--card); }
+      #panel-extract > div:first-child { padding:8px 12px 0; margin-bottom:6px!important; }
+      #panel-extract > div:first-child label { display:none; }
+      #panel-extract > div:first-child .extract-grid { display:block; }
+      #extract-source { width:100%; }
+      .explorer-card { border:0; margin:0; }
+      .explorer-nav { padding:6px 12px; border-bottom:1px solid var(--border); }
+      .explorer-edit-bar { background:var(--bg); padding:5px 12px; }
+      .explorer-edit-bar button { border:0; background:transparent; padding:6px 10px; font-size:12px; }
+      .folder-tree { flex-basis:210px; width:210px; background:var(--card); }
+      .tree-row { padding-top:6px; padding-bottom:6px; }
+      .tree-folder img,.exp-name img { width:18px; height:18px; vertical-align:middle; }
+      .grid-glyph img { width:56px; height:56px; object-fit:contain; }
+      #btn-thumbnails { padding:5px 8px; font-size:12px; }
+      .exp-row { min-height:30px; }
+      .archive-options { padding:6px 12px; border-top:1px solid var(--border); font-size:12px; flex-shrink:0; }
+      .archive-options summary { cursor:pointer; color:var(--muted); padding:4px 0; }
+      .archive-options[open] summary { margin-bottom:7px; }
+      #new-archive-shade { position:fixed; inset:0; background:rgba(0,0,0,.36); z-index:59; }
+      #panel-compress { position:fixed; z-index:60; inset:8% max(16px,calc((100% - 740px)/2)) 13%; border:1px solid var(--border-strong); border-radius:8px; padding:16px; box-shadow:var(--shadow); }
+      .dialog-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+      .dialog-heading h2 { font-size:17px; font-weight:600; margin:0; }
+      .progress-card, .status { position:relative; z-index:61; margin:0; border-radius:0; }
+      body.compact-mode #new-archive-shade { display:none!important; }
+      @media(max-width: 720px) { .folder-tree { flex-basis: 120px; width: 120px; } .explorer-cols, .exp-row { grid-template-columns: 20px minmax(90px,1fr) 54px 95px 60px; } .exp-date { font-size: 10px; } }
+      /* v1 Explorer workspace: one address row, one command row, flat file pane. */
+      :root { --explorer-hover: rgba(0,103,192,.07); --explorer-select: rgba(0,103,192,.16); }
+      :root[data-theme="dark"] { --explorer-hover: rgba(255,255,255,.07); --explorer-select: rgba(76,194,255,.20); }
+      @media(prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --explorer-hover:rgba(255,255,255,.07); --explorer-select:rgba(76,194,255,.20); } }
+      .header { min-height:42px; padding:4px 12px 0; gap:8px; background:var(--bg); }
+      .brand { background:var(--card); border-radius:7px 7px 0 0; padding:8px 10px; width: min(360px, 48%); min-width:120px; }
+      .brand h1 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; font-weight:400; }
+      .brand .pill-tag { display:none; }
+      .tab-close { background:transparent; color:var(--text); border:0; font-size:19px; line-height:22px; width:25px; border-radius:4px; cursor:pointer; }
+      .tab-close:disabled { opacity:.3; cursor:default; }
+      .tab-close:hover:not(:disabled) { background:var(--explorer-hover); }
+      .header-right { padding-bottom:4px; }
+      .menu-trigger, .theme-group { background:transparent; border-color:transparent; }
+      #panel-extract { overflow:hidden; }
+      #panel-extract > .explorer-nav { padding:8px 12px; margin:0!important; background:var(--card); gap:6px; }
+      .address-shell { display:flex; align-items:center; flex:1; min-width:100px; height:34px; border:1px solid var(--border-strong); border-radius:5px; background:var(--input-bg); }
+      .address-shell .breadcrumbs { border:0; background:transparent; height:100%; min-width:0; padding:0 5px; }
+      .address-shell .crumb-btn { white-space:nowrap; padding:5px 6px; }
+      .address-shell input { border:0; height:100%; min-width:0; padding:5px 8px; }
+      .address-shell:focus-within { border-color:var(--accent); }
+      .search-shell { display:flex; align-items:center; height:34px; border:1px solid var(--border-strong); border-radius:5px; background:var(--input-bg); min-width:135px; width:clamp(145px,25%,280px); }
+      .search-shell .filter-input { border:0; background:transparent; width:100%!important; min-width:0; height:100%; font-size:12px!important; }
+      .search-shell button { border:0; border-left:1px solid var(--border); background:transparent; color:var(--muted); font:inherit; font-size:12px; height:26px; padding:0 8px; cursor:pointer; }
+      .search-shell button[aria-pressed="true"] { color:var(--accent); background:var(--accent-soft); }
+      .search-shell button:disabled { opacity:.45; cursor:default; }
+      .command-bar { min-height:44px; padding:4px 10px; background:var(--card); flex-wrap:wrap; gap:2px; }
+      .command-bar .tab, .command-bar .btn, .command-bar .primary { white-space:nowrap; padding:7px 8px; font-size:12px; }
+      .command-bar .explorer-edit-bar { border:0; border-left:1px solid var(--border); padding:0 3px; background:transparent; }
+      .command-bar .edit-bar-group { gap:0; }
+      .command-icon { flex-shrink:0; }
+      .settings-version { color:var(--muted); font-size:11px; padding:6px 10px; border-top:1px solid var(--border); }
+      .command-spacer { flex:1; }
+      .command-bar .extract-actions { margin-left:0; }
+      .command-bar .view-toggle { border:0; background:transparent; }
+      .command-bar .view-btn { font-weight:400; font-size:12px; height:30px; }
+      .folder-tree { flex-basis:190px; width:190px; padding-top:8px; }
+      .tree-empty { padding: 16px 10px; text-align:center; overflow-wrap:anywhere; }
+      .tree-row { min-height:29px; font-size:12px; }
+      .tree-row.current { background:var(--explorer-select); }
+      .explorer-cols, .exp-row { grid-template-columns:24px minmax(100px,1fr) 100px 140px 84px; padding:3px 9px; }
+      .explorer-cols { height:31px; border-bottom:1px solid var(--border); }
+      .col-sort { border-right:1px solid var(--border); padding:3px 6px; }
+      .col-sort:last-child { border:0; }
+      .exp-row { min-height:27px; font-size:12px; }
+      .exp-row:hover,.grid-card:hover { background:var(--explorer-hover); }
+      .exp-row.selected,.grid-card.selected { background:var(--explorer-select); }
+      .exp-name.folder { font-weight:400; }
+      .exp-type,.exp-date,.exp-size { font-size:12px; }
+      .exp-name-text { min-width:0; }
+      .grid-card { border:1px solid transparent; background:transparent; box-shadow:none!important; padding:5px; }
+      .grid-thumb-box { background:transparent; border:0; height:78px; }
+      .grid-thumb-img { object-fit:contain; }
+      .grid-title { font-weight:400; text-align:center; }
+      .grid-sub { justify-content:center; }
+      .grid-sub span+span { display:none; }
+      .grid-ext-badge { display:none; }
+      .grid-check-wrap { background:transparent; }
+      .exp-row:not(.selected):not(:hover) .row-check:not(:focus), .grid-card:not(.selected):not(:hover) .grid-check-wrap:not(:focus-within) { opacity:0; }
+      .explorer-footer { min-height:29px; padding:3px 10px; gap:8px; }
+      #explorer-status { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .footer-right { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+      .preview-header { padding:0; border:0; background:transparent; gap:8px; font-size:11px; }
+      .preview-badge { background:transparent; padding:0; color:var(--muted); }
+      .preview-badge.locked { padding:2px 4px; }
+      .archive-options { padding:3px 12px; }
+      @media(max-width:850px) { .folder-tree { width:150px; flex-basis:150px; } .explorer-cols,.exp-row { grid-template-columns:22px minmax(90px,1fr) 65px 116px 70px; } #preview-summary { display:none; } }
+      @media(max-width:620px) { .folder-tree { width:110px; flex-basis:110px; } .explorer-cols,.exp-row { grid-template-columns:20px minmax(80px,1fr) 58px 65px; } .exp-date,[data-sort="modified"] { display:none; } .theme-group { display:none; } .search-shell { min-width:105px; } }
+    
+/* Unified Settings Menu */
+
+#info-dropdown {
+  min-width: 220px;
+}
+
+.settings-section-label {
+  padding: 8px 10px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.settings-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 6px;
+}
+
+#info-dropdown .theme-btn {
+  display: flex;
+  width: 100%;
+  height: auto;
+  padding: 8px 10px;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text);
+  font-size: 0.81rem;
+  font-weight: 400;
+}
+
+#info-dropdown .theme-btn:hover {
+  background: var(--accent-soft);
+}
+
+#info-dropdown .theme-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.theme-check {
+  visibility: hidden;
+}
+
+.theme-btn.active .theme-check {
+  visibility: visible;
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="brand">
+        <img class="brand-icon" src="assets/archive.svg" alt=""/><h1 id="archive-tab-title">Archive explorer</h1><button class="tab-close" id="btn-close-archive" type="button" title="Close archive (Ctrl+W)" aria-label="Close archive" disabled>&#215;</button>
+        <span class="pill-tag">v1.0.0</span>
+      </div>
+
+      
+    <div class="header-right">
+      <div class="menu-wrap">
+        <button class="menu-trigger" id="btn-info-menu" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v4 M12 18v4 M2 12h4 M18 12h4
+              M4.9 4.9l2.8 2.8 M16.3 16.3l2.8 2.8
+              M4.9 19.1l2.8-2.8 M16.3 7.7l2.8-2.8"/>
+            <circle cx="12" cy="12" r="8"/>
+          </svg>
+          <span>Settings</span>
+          <svg width="12" height="12" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+
+        <div id="info-dropdown" class="dropdown-panel hidden">
+
+          <div class="settings-section-label">Appearance</div>
+
+          <button class="dropdown-item theme-btn"
+            data-theme-val="system" type="button">
+            <span>System default</span>
+            <span class="theme-check">&#10003;</span>
+          </button>
+
+          <button class="dropdown-item theme-btn"
+            data-theme-val="light" type="button">
+            <span>Light</span>
+            <span class="theme-check">&#10003;</span>
+          </button>
+
+          <button class="dropdown-item theme-btn"
+            data-theme-val="dark" type="button">
+            <span>Dark</span>
+            <span class="theme-check">&#10003;</span>
+          </button>
+
+          <div class="settings-divider"></div>
+
+          <button class="dropdown-item" id="menu-privacy" type="button">
+            <span>Privacy Policy</span>
+          </button>
+
+          <button class="dropdown-item" id="menu-updates" type="button">
+            <span>Check for Updates</span>
+            <span>&#8635;</span>
+          </button>
+
+          <div class="settings-version">Konkan Archiver v1.0.0</div>
+
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- COMPRESS PANEL -->
+    <div id="new-archive-shade" class="hidden"></div>
+    <div class="panel hidden" id="panel-compress" role="dialog" aria-modal="true" aria-labelledby="new-archive-title">
+      <div class="dialog-heading"><h2 id="new-archive-title">Create archive</h2><button class="btn" id="btn-close-new" type="button" aria-label="Close create archive">&#10005;</button></div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button class="btn" id="btn-add-files" type="button">+ Add Files</button>
+          <button class="btn" id="btn-add-folder" type="button">+ Add Folder</button>
+        </div>
+        <button class="btn btn-ghost" id="btn-clear" type="button">Clear All</button>
+      </div>
+
+      <div class="file-box" id="selected-list">
+        <div class="empty-hint">
+          <strong>Drop files or folders here</strong>
+          <span>or click + Add Files / + Add Folder above</span>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div style="min-width: 0;">
+          <label for="format-select">Archive Format</label>
+            <select id="format-select">
+              <option value="zip">.zip (Universal + AES-256)</option>
+              <option value="7z">.7z (Max Ratio + AES-256)</option>
+              <option value="tar.zst">.tar.zst (Ultra-Fast Zstandard)</option>
+              <option value="tar.gz">.tar.gz (Gzip Tarball)</option>
+              <option value="tar.bz2">.tar.bz2 (Bzip2 Tarball)</option>
+              <option value="tar.xz">.tar.xz (XZ High-Ratio Tarball)</option>
+              <option value="tar">.tar (Uncompressed Tape Archive)</option>
+              <option value="zst">.zst (Single-File Zstandard)</option>
+              <option value="gz">.gz (Single-File Gzip)</option>
+              <option value="bz2">.bz2 (Single-File Bzip2)</option>
+              <option value="xz">.xz (Single-File XZ)</option>
+              <option value="iso">.iso (Disc Image — ISO 9660 + Joliet)</option>
+            </select>
+        </div>
+
+        <div style="min-width: 0;">
+          <label for="level-select">Compression</label>
+          <select id="level-select">
+            <option value="3">Fast (ZIP skips compressed media)</option>
+            <option value="6" selected>Balanced</option>
+            <option value="9">Maximum (slower)</option>
+          </select>
+        </div>
+
+        <div style="min-width: 0;">
+          <label for="compress-pass">Password (AES-256)</label>
+          <div class="pass-wrap">
+            <input type="password" id="compress-pass" placeholder="Optional" />
+            <button type="button" class="eye-btn" data-toggle-pass="compress-pass" title="Show/Hide Password">&#128065;</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="checkbox-row hidden" id="encrypt-header-row" for="chk-encrypt-header">
+        <input type="checkbox" id="chk-encrypt-header" />
+        <span>Encrypt file names (.7z header) &mdash; hides file list until password is entered</span>
+      </label>
+
+      <button class="primary" id="btn-run-compress" type="button">Create Archive...</button>
+    </div>
+
+    <!-- EXPLORE & EXTRACT PANEL -->
+    <div class="panel" id="panel-extract">
+      <input type="hidden" id="extract-source" />
+      <div class="explorer-nav">
+          <button class="btn btn-sm nav-icon" id="btn-nav-back" type="button" disabled title="Back (Alt+Left)" aria-label="Back">&#8592;</button>
+          <button class="btn btn-sm nav-icon" id="btn-nav-forward" type="button" disabled title="Forward (Alt+Right)" aria-label="Forward">&#8594;</button>
+          <button class="btn btn-sm nav-icon" id="btn-nav-up" type="button" disabled title="Parent Folder (Backspace)">&#8593;</button>
+          <div class="address-shell" id="address-shell"><div class="breadcrumbs" id="explorer-breadcrumbs">
+            <span style="padding: 2px 6px;">Root</span>
+          </div>
+          <input id="archive-address" class="hidden" type="text" aria-label="Archive folder path" spellcheck="false" autocomplete="off" />
+          <button id="btn-edit-address" class="nav-icon btn" type="button" title="Edit address (Ctrl+L)" aria-label="Edit address">&#9998;</button></div>
+          <button id="btn-refresh-archive" class="btn nav-icon" type="button" disabled title="Refresh (F5)" aria-label="Refresh">&#8635;</button>
+          <div class="search-shell"><input type="text" class="filter-input" id="explorer-filter" placeholder="Search folder &amp; subfolders" aria-label="Search archive" disabled /><button type="button" id="btn-search-scope" title="Search entire archive" aria-label="Search entire archive" aria-pressed="false" disabled>All</button></div>
+
+        </div>
+      <div class="tabs command-bar" role="toolbar" aria-label="Archive commands">
+      <button class="tab" id="tab-compress" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>New</span>
+      </button>
+      <button class="tab hidden" id="tab-extract" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Archive explorer</span>
+      </button>
+      <button class="btn command" id="btn-pick-archive" type="button"><img src="assets/folder.svg" alt=""/> Open</button>
+      <div class="explorer-edit-bar hidden" id="explorer-edit-bar">
+          <div class="edit-bar-group">
+            <button class="btn btn-sm" id="btn-arch-add-files" type="button"><svg class="command-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h8l5 5v13H5z M13 3v5h5 M8 14h7 M11.5 10.5v7"/></svg>Add files</button>
+            <button class="btn btn-sm" id="btn-arch-add-folder" type="button"><svg class="command-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3z M8 14h8 M12 10v8"/></svg>Add folder</button>
+            <button class="btn btn-sm" id="btn-arch-rename" type="button" disabled><svg class="command-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v3h3L19 8l-3-3z M14 7l3 3"/></svg>Rename</button>
+            <button class="btn btn-sm btn-danger" id="btn-arch-delete" type="button" disabled><svg class="command-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7"/></svg>Delete</button>
+          </div>
+          
+        </div>
+      <div class="command-spacer"></div>
+                <div class="view-toggle" role="group" aria-label="View Mode">
+            <button type="button" class="view-btn active" id="btn-view-list" title="Details List View">List</button>
+            <button type="button" class="view-btn" id="btn-view-grid" title="Grid View with Image Previews">Grid</button>
+          </div>
+      <button type="button" class="view-btn hidden" id="btn-thumbnails" aria-pressed="true" title="Toggle local ZIP image thumbnails">Thumbnails</button>
+      <button class="btn command" id="btn-toggle-tree" type="button" aria-pressed="true" title="Navigation pane"><svg class="command-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/></svg>Pane</button>
+      <div class="extract-actions single" id="extract-actions">
+        <button class="primary hidden" id="btn-extract-selected" type="button">Extract Selected...</button>
+        <button class="primary" id="btn-run-extract" type="button" disabled>Extract All...</button>
+      </div>
+    </div>
+      <div class="explorer-card" id="explorer-card">
+        <div class="explorer-split">
+          <aside id="folder-tree" class="folder-tree" aria-label="Archive folders"><div class="tree-empty">No archive open</div></aside>
+          <div class="explorer-main">
+        <div class="explorer-cols" id="explorer-cols">
+          <input type="checkbox" id="chk-select-all" title="Select all in current folder" disabled />
+          <button type="button" class="col-sort" data-sort="name">Name <span id="sort-ind-name">&#9650;</span></button>
+          <button type="button" class="col-sort" data-sort="type">Type <span id="sort-ind-type"></span></button>
+          <button type="button" class="col-sort" data-sort="modified">Date Modified <span id="sort-ind-modified"></span></button>
+          <button type="button" class="col-sort right" data-sort="size">Size <span id="sort-ind-size"></span></button>
+        </div>
+
+        <div class="explorer-list" id="explorer-list" tabindex="0" role="listbox" aria-label="Archive contents" aria-multiselectable="true">
+          <div class="preview-empty">Choose or drop an archive file to browse folders, preview files, and extract.</div>
+        </div>
+
+          </div>
+        </div>
+
+        <div class="explorer-footer">
+          <span id="explorer-status">Double-click a folder to open or a file to preview &bull; Drag items out to Explorer</span>
+          <div class="footer-right"><button type="button" class="link-btn hidden" id="btn-clear-selection">Clear selection</button><div class="preview-header">
+          <span id="preview-summary">Archive Explorer</span>
+          <span class="preview-badge" id="preview-badge">No file loaded</span>
+        </div></div>
+        </div>
+      </div>
+
+      <details id="archive-options" class="archive-options">
+        <summary>Extraction options &amp; password</summary>
+        <div style="margin-bottom: 8px; flex-shrink: 0;">
+        <label for="extract-pass">Password (required only when opening/extracting or unlocking hidden filenames)</label>
+        <div class="extract-grid">
+          <div class="pass-wrap" style="width: 100%;">
+            <input type="password" id="extract-pass" placeholder="Leave blank if unencrypted" />
+            <button type="button" class="eye-btn" data-toggle-pass="extract-pass" title="Show/Hide Password">&#128065;</button>
+          </div>
+          <button class="btn" id="btn-unlock-preview" type="button" title="Reload archive contents using password">Unlock</button>
+        </div>
+      </div>
+
+      <label class="checkbox-row" for="chk-extract-subfolder">
+        <input type="checkbox" id="chk-extract-subfolder" checked />
+        <span>Extract into a new folder named after the archive (e.g., <code>archive\</code>)</span>
+      </label>
+      </details>
+    </div>
+
+    <div class="archive-context-menu hidden" id="archive-context-menu" role="group" aria-label="Archive actions">
+      <button type="button" data-command="open">Open <span>Enter</span></button>
+      <button type="button" data-command="location">Open containing folder</button>
+      <button type="button" data-command="extract">Extract selected</button>
+      <button type="button" data-command="rename">Rename <span>F2</span></button>
+      <button type="button" data-command="delete">Delete <span>Del</span></button>
+      <button type="button" data-command="all">Select all <span>Ctrl+A</span></button>
+    </div>
+    <div class="archive-context-menu hidden" id="tree-context-menu" role="group" aria-label="Folder navigation actions">
+      <button type="button" data-tree-command="open">Open folder</button>
+      <button type="button" data-tree-command="back">Back <span>Alt+Left</span></button>
+      <button type="button" data-tree-command="forward">Forward <span>Alt+Right</span></button>
+      <button type="button" data-tree-command="refresh">Refresh <span>F5</span></button>
+    </div>
+    <!-- LIVE PROGRESS & CANCEL PANEL -->
+    <div class="progress-card hidden" id="progress-card">
+      <div class="progress-top">
+        <span class="progress-phase" id="progress-phase">Working... 0%</span>
+        <button type="button" class="btn btn-danger" id="btn-cancel-op" style="padding: 5px 12px; font-size: 0.78rem;">Cancel</button>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+      <div class="progress-meta">
+        <span class="progress-file" id="progress-file">Preparing...</span>
+        <span id="progress-stats">0 B &bull; 0 MB/s</span>
+      </div>
+    </div>
+
+    <div class="status" id="status-box">
+   <span id="status-text"></span>
+   <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+     <button type="button" class="open-folder-btn hidden" id="btn-open-output">Open File Location</button>
+     <button type="button" class="open-folder-btn hidden" id="btn-compact-close">Close</button>
+   </div>
+ </div>
+
+    <!-- FILE CONFLICT CONFIRMATION MODAL -->
+    <div class="modal-backdrop hidden" id="conflict-modal" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <h2 class="modal-title" id="conflict-title">Replace Existing Files?</h2>
+        <p class="modal-desc" id="conflict-desc">
+          The destination folder already contains files with the same names:
+        </p>
+        <div class="conflict-list" id="conflict-list"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btn-conflict-cancel">Cancel</button>
+          <button type="button" class="btn" id="btn-conflict-skip">Skip Existing</button>
+          <button type="button" class="primary" id="btn-conflict-replace" style="width: auto; padding: 8px 16px;">Replace All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASSWORD PROMPT MODAL (7-Zip Style) -->
+    <div class="modal-backdrop hidden" id="password-modal" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <h2 class="modal-title" id="pw-modal-title">Enter Password</h2>
+        <p class="modal-desc" id="pw-modal-desc">This archive is password-protected. Enter the password to continue:</p>
+        <div class="pass-wrap">
+          <input type="password" id="pw-modal-input" placeholder="Archive password" />
+          <button type="button" class="eye-btn" data-toggle-pass="pw-modal-input" title="Show/Hide Password">&#128065;</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btn-pw-cancel">Cancel</button>
+          <button type="button" class="primary" id="btn-pw-ok" style="width: auto; padding: 8px 18px;">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RENAME / CONFIRM / EXECUTABLE WARNING MODAL -->
+    <div class="modal-backdrop hidden" id="action-modal" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <h2 class="modal-title" id="action-modal-title">Confirm</h2>
+        <p class="modal-desc" id="action-modal-desc"></p>
+        <input type="text" id="action-modal-input" class="hidden" />
+        <div class="modal-actions" id="action-modal-actions"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/main.js?v=7"></script>
+  </body>
+</html>
