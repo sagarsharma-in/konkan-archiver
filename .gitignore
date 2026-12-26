@@ -27,3 +27,29 @@ dist-ssr
 
 # Build-time generated dependency notices
 src-tauri/licenses/generated/
+
+# Local credentials, state and generated files
+target/
+.wrangler/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+credentials.json
+secrets.json
+private-credentials/
+__pycache__/
+*.pyc

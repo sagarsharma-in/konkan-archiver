@@ -23,7 +23,7 @@ A fast, modern, zero-telemetry desktop archive manager built with **Rust** and *
 
 ## Version 1.0.0
 
-This source targets version 1.0.0. Official builds are available only after the draft release is reviewed and published. The app icon uses the supplied green Konkan artwork; the archive icon is a separate yellow zipped folder shared across supported archive types. Fast unencrypted ZIP stores common already-compressed media instead of recompressing them. Balanced and Maximum retain Deflate. Unencrypted ZIP creation can compress consecutive eligible files (256 KiB–8 MiB) in parallel with up to four workers; large files, tiny files and encrypted ZIP use the streaming path. Balanced unencrypted 7z now uses small solid blocks (up to 8 MiB/32 files); Maximum uses up to 32 MiB/64 files. Actual speed and size depend on input and hardware. See [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) for release verification.
+This source targets version 1.0.0. The v1.0.0 release has been published; future builds must pass the draft-release review before publication. The app icon uses the supplied green Konkan artwork; the archive icon is a separate yellow zipped folder shared across supported archive types. Fast unencrypted ZIP stores common already-compressed media instead of recompressing them. Balanced and Maximum retain Deflate. Unencrypted ZIP creation can compress consecutive eligible files (256 KiB–8 MiB) in parallel with up to four workers; large files, tiny files and encrypted ZIP use the streaming path. Balanced unencrypted 7z now uses small solid blocks (up to 8 MiB/32 files); Maximum uses up to 32 MiB/64 files. Actual speed and size depend on input and hardware. See [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) for release verification.
 
 ## Installation (Windows)
 
@@ -36,7 +36,7 @@ Download the latest installer from the [Releases](../../releases) page or [sagar
 
 ---
 
-## Building from Source
+## Building from Source (evaluation or authorized maintenance)
 
 ### Prerequisites
 * [Node.js](https://nodejs.org/) (LTS)
@@ -69,17 +69,17 @@ Konkan Archiver is designed to perform compression, encryption, browsing and ext
 
 ### Third-party components
 
-Konkan uses existing local libraries and desktop components listed in [THIRD_PARTY.md](THIRD_PARTY.md). The MIT license covers Konkan's own code; dependencies retain their respective licenses. The exact dependency versions are recorded in `src-tauri/Cargo.lock` and `package-lock.json`.
+Konkan uses existing local libraries and desktop components listed in [THIRD_PARTY.md](THIRD_PARTY.md). Konkan's original source is offered under the Kitcat Source-Available License 1.0; dependencies retain their respective licenses. The exact dependency versions are recorded in `src-tauri/Cargo.lock` and `package-lock.json`.
 
 ### Source update verification
 
-See [UPDATE-NOTES.md](UPDATE-NOTES.md) for the changes, limitations, and Windows test instructions. The new **Verify Konkan Archiver** GitHub workflow runs tests without publishing a release. The existing tag-triggered release workflow now runs tests before building installers.
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) for technical documentation, known limitations and Windows verification procedures. The new **Verify Konkan Archiver** GitHub workflow runs tests without publishing a release. The existing tag-triggered release workflow now runs tests before building installers.
 
 ---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+Current original source is offered under the [Kitcat Source-Available License 1.0](LICENSE). Official applications remain free for personal and business use. Source inspection and local evaluation are permitted; unauthorized reuse, redistribution and commercialization of newly licensed material require permission. Earlier MIT-licensed releases and previously licensed portions retain their original permissions; see [LICENSE-MIT-LEGACY.txt](LICENSE-MIT-LEGACY.txt) and the historical revisions. Third-party material retains its own terms. This project is source-available, not OSI open source.
 
 RAR decoding uses the BSD-2-Clause `rar-reader` library locally. This implementation does not create or edit RAR archives. Encrypted RAR, multi-volume RAR, RAR4 solid continuation and RAR7 compression are not supported by this integration. Basic RAR fixtures passed testing; broader compatibility remains unverified.
 

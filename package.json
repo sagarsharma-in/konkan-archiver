@@ -2,7 +2,7 @@
   "name": "konkan-archiver",
   "private": true,
   "version": "1.0.0",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "tauri": "tauri"

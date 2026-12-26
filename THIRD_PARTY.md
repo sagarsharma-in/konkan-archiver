@@ -1,6 +1,6 @@
 # Third-party components
 
-Konkan's own code is MIT licensed. Dependencies retain their own licenses and notices. The following direct components are already in the supplied source; Change 02 adds the local `rar-reader` dependency; Change 01 adds no new runtime library; it uses the existing transitive `cc` crate directly at build time. It enables the existing Zstandard library's multithreaded compression feature. This list is not a complete transitive dependency license inventory.
+Konkan's current original source is offered under the [Kitcat Source-Available License 1.0](LICENSE). Earlier MIT grants remain valid. Dependencies retain their own licenses and notices. The following direct components are already in the supplied source; Change 02 adds the local `rar-reader` dependency; Change 01 adds no new runtime library; it uses the existing transitive `cc` crate directly at build time. It enables the existing Zstandard library's multithreaded compression feature. This list is not a complete transitive dependency license inventory.
 
 | Component | Purpose | Upstream |
 |---|---|---|

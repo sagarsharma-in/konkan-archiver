@@ -1,5 +1,5 @@
 [package]
-license = "MIT"
+license-file = "../LICENSE"
 name = "konkan-archiver"
 version = "1.0.0"
 description = "Konkan Archiver — Zero-telemetry privacy-first file compression and AES-256 encryption"

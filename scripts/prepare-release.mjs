@@ -32,7 +32,7 @@ if (!rar) fail('Pinned RAR decoder is missing from the resolved dependency graph
 const out = path.join(root, 'src-tauri', 'licenses', 'generated');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
-for (const file of ['LICENSE', 'THIRD_PARTY.md']) fs.copyFileSync(path.join(root, file), path.join(out, file));
+for (const file of ['LICENSE', 'LICENSE-MIT-LEGACY.txt', 'THIRD_PARTY.md']) fs.copyFileSync(path.join(root, file), path.join(out, file));
 const inventory = ['Konkan Archiver ' + version + ' - resolved Windows Rust dependency notices', 'Includes build dependencies. SPDX expressions are upstream declarations, not a legal review.', 'Packages without copied notices require manual review; bundled native components may have additional obligations.', ''];
 const missing = [];
 const mplSources = ['MPL-2.0 source availability', 'The covered source remains available under MPL-2.0. The following exact registry packages are available without charge from crates.io. Konkan uses the locked upstream packages; any modifications to MPL-covered code must also be made available.', ''];
